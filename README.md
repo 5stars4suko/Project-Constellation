@@ -1,4 +1,6 @@
-# ✦ Project Constellation — v0.6.0 Alpha
+# ✦ Project Constellation — v0.6.1 Alpha
+
+**Current update:** [UPGRADE-0.6.1.md](UPGRADE-0.6.1.md) fixes the PostgreSQL hourly analytics alias causing the Pulse 42601 error and adds named query diagnostics.
 
 **Current update:** [UPGRADE-0.6.0.md](UPGRADE-0.6.0.md) covers the Discord-authenticated web dashboard, Railway OAuth setup, live server settings, Pulse analytics, Rivalry, Eclipse and Nexus management. There are now 27 top-level slash commands.
 
@@ -120,5 +122,6 @@ Only members with Manage Server or the configured staff role are relayed. If swi
 0.6.0 Dashboard: Discord authentication, server management, developer administration and optional premium controls.
 
 1.0.0 Public release after integration, privacy, moderation and load testing.
+
 
 
