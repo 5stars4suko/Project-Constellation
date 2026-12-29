@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {level,titleFor,safe,plainMentions,validInvite,relayBody,elapsedCooldown,snowflake,publicProfile} from '../src/core.js';
+import {commands} from '../src/commands.js';
+test('XP and title thresholds',()=>{assert.equal(level(0),1);assert.equal(level(99),1);assert.equal(level(100),2);assert.equal(level(1600),5);assert.equal(titleFor(1600),'Astral Wanderer');});
+test('mentions are neutralized and Discord mention parsing disabled',()=>{assert.equal(safe('@everyone @here'),'@\u200beveryone @\u200bhere');assert.deepEqual(plainMentions.parse,[]);});
+test('relay identifies actual sender and limits output',()=>{const out=relayBody({userTag:'alice',userId:'123456789012345678',content:'@everyone '+ 'x'.repeat(3000),attachments:[{url:'https://example.com/file'}]});assert.match(out,/alice.*123456789012345678/);assert.ok(out.length<=1950);assert.ok(!out.includes('@everyone'));});
+test('invite validation prevents arbitrary host names',()=>{assert.ok(validInvite('https://discord.gg/abc'));assert.ok(validInvite('https://discord.com/invite/test'));assert.ok(!validInvite('https://discord.gg.evil.example/abc'));assert.ok(!validInvite('https://evil.example/'));});
+test('cooldown works even at timestamp zero',()=>{const m=new Map();assert.equal(elapsedCooldown(m,'a',0,100),true);assert.equal(elapsedCooldown(m,'a',99,100),false);assert.equal(elapsedCooldown(m,'a',100,100),true);});
+test('privacy and Discord IDs',()=>{assert.ok(snowflake('123456789012345678'));assert.ok(!snowflake('abc'));assert.ok(!publicProfile({user_id:'1',visibility:'private'},'2'));assert.ok(publicProfile({user_id:'1',visibility:'private'},'1'));});
+test('slash command names, sizes and required option order',()=>{assert.equal(new Set(commands.map(c=>c.name)).size,commands.length);function check(options){assert.ok(options.length<=25);let optional=false;for(const o of options){assert.match(o.name,/^[a-z0-9_-]{1,32}$/);assert.ok(o.description.length<=100);if(o.type===1){check(o.options||[]);continue;}if(!o.required)optional=true;else assert.equal(optional,false,'required option must precede optional');if(o.choices)assert.ok(o.choices.length<=25);}}for(const c of commands){assert.match(c.name,/^[a-z0-9_-]{1,32}$/);check(c.options);}});

@@ -1,0 +1,23 @@
+const opt=(name,description,type=3,extra={})=>({name,description,type,...extra});
+const str=(n,d,x={})=>opt(n,d,3,x), bool=(n,d)=>opt(n,d,5), user=(n,d)=>opt(n,d,6,{required:true}), role=(n,d)=>opt(n,d,8), chan=(n,d)=>opt(n,d,7,{channel_types:[0]});
+const choice=(list)=>list.map(value=>({name:value,value}));
+const sub=(name,description,options=[])=>({type:1,name,description,options});
+const command=(name,description,options=[],admin=false)=>({name,description,options,dm_permission:false,...(admin?{default_member_permissions:'32'}:{})});
+const mode=str('celestial','Connect a new or existing Celestial channel',{choices:choice(['create','existing','disabled'])});
+export const commands=[
+  command('setup','Register or update this community in Project Constellation',[
+    str('name','Public community name',{max_length:80}),str('description','Community description',{max_length:400}),str('category','Community category',{choices:choice(['Minecraft SMP','Gaming','Content Creation','Social','Development','Other'])}),str('invite','Discord invite URL',{max_length:200}),str('visibility','Community visibility',{choices:choice(['public','private'])}),bool('discovery','List community in public discovery'),bool('tracking','Enable activity tracking and XP'),mode,chan('channel','Existing Celestial Chat channel'),role('staff_role','Role allowed to send to Celestial Chat'),chan('announcements','Constellation announcement channel'),chan('events','Event announcement channel')
+  ],true),
+  command('settings','View this community configuration',[],true),
+  command('profile','Manage your global profile',[sub('view','View a global profile',[opt('member','Member to view',6)]),sub('edit','Change your own bio',[str('bio','Your profile bio',{required:true,max_length:300})])]),
+  command('privacy','Set your global profile visibility',[str('visibility','Profile visibility',{required:true,choices:choice(['public','private'])})]),
+  command('community','View your community network profile'),
+  command('leaderboard','View public rankings',[str('type','Leaderboard type',{choices:choice(['users','communities'])})]),
+  command('discover','Browse public communities',[str('category','Filter by category',{choices:choice(['Minecraft SMP','Gaming','Content Creation','Social','Development','Other'])})]),
+  command('friends','Manage global friendships',[sub('request','Send a friend request',[user('member','User')]),sub('accept','Accept a friend request',[user('member','User')]),sub('remove','Remove a friend or pending request',[user('member','User')]),sub('list','List friends and incoming requests')]),
+  command('celestial','Manage the cross-server Celestial Chat',[sub('setup','Connect Celestial Chat',[str('mode','Create or use a channel',{required:true,choices:choice(['create','existing'])}),chan('channel','Existing channel'),role('staff_role','Authorized staff role')]),sub('settings','View channel settings'),sub('disconnect','Disable the connection'),sub('status','Check the network connection'),sub('report','Report a network message',[str('message_id','Copy the Discord message ID',{required:true,max_length:20}),str('reason','Reason for reporting',{required:true,max_length:500})])]),
+  command('hub','Official Project Constellation hub',[sub('setup','Create or configure official hub channels',[chan('celestial','Existing Celestial Chat channel'),chan('promotion','Existing promotion channel'),chan('logs','Existing private moderation logs channel'),role('staff_role','Role allowed to relay messages from the hub')]),sub('invite','Official community invite')]),
+  command('promote','Post your approved public listing in the official hub'),
+  command('botinfo','View live network statistics'),command('help','List available commands'),
+  command('dev','Network developer administration',[sub('stats','View network statistics'),sub('maintenance','Pause or resume relay and promotion',[opt('enabled','Maintenance enabled',5,{required:true})]),sub('suspend','Suspend a user or guild from network relay',[str('kind','Target type',{required:true,choices:choice(['user','guild'])}),str('id','Discord ID',{required:true,max_length:20}),str('reason','Reason',{required:true,max_length:500}),opt('hours','Hours (omit for indefinite)',4,{min_value:1,max_value:8760})]),sub('unsuspend','Remove a network suspension',[str('kind','Target type',{required:true,choices:choice(['user','guild'])}),str('id','Discord ID',{required:true,max_length:20})]),sub('reports','List open network reports'),sub('resolve','Resolve an open report',[str('id','Report ID',{required:true,max_length:20})]),sub('xp','Adjust profile XP',[user('member','User'),opt('amount','Positive or negative adjustment',4,{required:true,min_value:-1000000,max_value:1000000})])])
+];
