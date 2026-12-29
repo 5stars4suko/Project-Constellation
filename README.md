@@ -1,4 +1,6 @@
-# ✦ Project Constellation — v0.6.1 Alpha
+# ✦ Project Constellation — v0.6.2 Alpha
+
+**Current update:** [UPGRADE-0.6.2.md](UPGRADE-0.6.2.md) adds a shareable bot information panel, private interactive guides and second-server setup. 28 top-level slash commands.
 
 **Current update:** [UPGRADE-0.6.1.md](UPGRADE-0.6.1.md) fixes the PostgreSQL hourly analytics alias causing the Pulse 42601 error and adds named query diagnostics.
 
@@ -122,6 +124,7 @@ Only members with Manage Server or the configured staff role are relayed. If swi
 0.6.0 Dashboard: Discord authentication, server management, developer administration and optional premium controls.
 
 1.0.0 Public release after integration, privacy, moderation and load testing.
+
 
 
 

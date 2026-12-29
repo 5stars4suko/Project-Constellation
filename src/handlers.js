@@ -10,6 +10,7 @@ import {ITEMS} from './eclipse-core.js';
 import {pulseCommand} from './pulse.js';
 import {nexusCommand,distributePromotion} from './nexus.js';
 import {oauthConfig} from './dashboard-core.js';
+import {infoCommand,postInfoPanel,handleInfoButton} from './info.js';
 const P=PermissionFlagsBits;
 const reply=(i,value)=>i.editReply(typeof value==='string'?{content:value,allowedMentions:plainMentions}:{...value,allowedMentions:plainMentions});
 const embed=(title,description)=>{const e=new EmbedBuilder().setColor(BRAND).setTitle(title).setFooter({text:'✦ PROJECT CONSTELLATION · Alpha'});if(description)e.setDescription(description);return e;};
@@ -84,9 +85,10 @@ async function hubSetup(i){
   await q('UPDATE guilds SET rival_channel=$2,event_channel=coalesce(event_channel,$3) WHERE guild_id=$1',[i.guildId,rivalries.id,cosmicEvents.id]);
   if(!previous?.celestial_enabled)await celestial.send({content:'✦ **Official Celestial Chat:** This channel receives cross-server messages. Authorized staff posts here are shared with the network.',allowedMentions:plainMentions}).catch(()=>{});
   const getBot=i.guild.channels.cache.find(c=>c.name==='get-the-bot'&&c.parentId===info.id);
-  const permissions=[P.ViewChannel,P.SendMessages,P.ReadMessageHistory,P.ManageChannels,P.ManageWebhooks,P.ManageMessages,P.EmbedLinks,P.AddReactions].reduce((a,b)=>a|b,0n);
-  if(getBot?.isTextBased()&&!previous?.promo_channel)await getBot.send({embeds:[embed('✦ Add Project Constellation','Connect your community to the network. After adding the bot, run `/setup`.')],components:[new ActionRowBuilder().addComponents(new ButtonBuilder().setLabel('Add to your server').setStyle(ButtonStyle.Link).setURL(`https://discord.com/oauth2/authorize?client_id=${i.client.user.id}&permissions=${permissions}&scope=bot%20applications.commands`))],allowedMentions:plainMentions}).catch(()=>{});
-  await reply(i,{embeds:[configEmbed(g)],content:`Official hub ready. Promotion: ${idText(promotion.id)} · Private reports: ${idText(logs.id)}`});
+  let infoStatus='Use /info panel to publish the information guide.';
+  if(getBot?.isTextBased()){try{await postInfoPanel(i.client,getBot,i.guildId);infoStatus='Information panel: '+idText(getBot.id);}catch(e){console.error('Hub information panel:',e.message);}}
+  await reply(i,{embeds:[configEmbed(g)],content:`Official hub ready. Promotion: ${idText(promotion.id)} · Private reports: ${idText(logs.id)}
+${infoStatus}`});
 }
 async function showProfile(i,u){
   if(u.bot)throw new Error('Bots do not have profiles.');
@@ -104,7 +106,7 @@ async function friends(i,sub){
   if(sub==='accept'){const v=await one('UPDATE friendships SET accepted=true WHERE requester=$1 AND recipient=$2 AND accepted=false RETURNING requester',[u.id,myself]);return reply(i,v?'Friend request accepted.':'No incoming request from that user.');}
   await q('DELETE FROM friendships WHERE (requester=$1 AND recipient=$2) OR (requester=$2 AND recipient=$1)',[myself,u.id]);return reply(i,'Friendship or request removed.');
 }
-async function stats(i){const s=await one(`SELECT (SELECT count(*) FROM guilds) AS guilds,(SELECT count(*) FROM guilds WHERE celestial_enabled) AS celestial,(SELECT count(*) FROM profiles) AS users,(SELECT count(*) FROM relays) AS relays,(SELECT count(*) FROM reports WHERE status='open') AS reports,(SELECT count(*) FROM wars WHERE status IN ('active','settling','lobby')) AS wars,(SELECT count(*) FROM alliances) AS alliances,(SELECT count(*) FROM eclipse_events WHERE status='active') AS events`);return reply(i,{embeds:[embed('✦ Network statistics','Project Constellation v0.6.1 Alpha').addFields(...Object.entries(s).map(([name,value])=>({name,value:String(value),inline:true})))]});}
+async function stats(i){const s=await one(`SELECT (SELECT count(*) FROM guilds) AS guilds,(SELECT count(*) FROM guilds WHERE celestial_enabled) AS celestial,(SELECT count(*) FROM profiles) AS users,(SELECT count(*) FROM relays) AS relays,(SELECT count(*) FROM reports WHERE status='open') AS reports,(SELECT count(*) FROM wars WHERE status IN ('active','settling','lobby')) AS wars,(SELECT count(*) FROM alliances) AS alliances,(SELECT count(*) FROM eclipse_events WHERE status='active') AS events`);return reply(i,{embeds:[embed('✦ Network statistics','Project Constellation v0.6.2 Alpha').addFields(...Object.entries(s).map(([name,value])=>({name,value:String(value),inline:true})))]});}
 async function dev(i,sub){developer(i);if(sub==='stats')return stats(i);
   if(sub==='maintenance'){const on=setting(i,'enabled','getBoolean');await q("INSERT INTO settings(key,value) VALUES('maintenance',$1) ON CONFLICT(key) DO UPDATE SET value=excluded.value",[String(on)]);return reply(i,`Maintenance ${on?'enabled':'disabled'}.`);}
   if(sub==='suspend'||sub==='unsuspend'){const kind=setting(i,'kind'),id=setting(i,'id');if(!snowflake(id))throw new Error('Invalid Discord ID.');if(sub==='unsuspend'){await q('DELETE FROM sanctions WHERE kind=$1 AND target_id=$2',[kind,id]);return reply(i,'Suspension removed.');}const hours=setting(i,'hours','getInteger');await q('INSERT INTO sanctions(kind,target_id,reason,until_at,actor) VALUES($1,$2,$3,$4,$5) ON CONFLICT(kind,target_id) DO UPDATE SET reason=excluded.reason,until_at=excluded.until_at,actor=excluded.actor',[kind,id,setting(i,'reason'),hours?new Date(Date.now()+hours*3600000):null,i.user.id]);return reply(i,'Network suspension applied.');}
@@ -116,6 +118,7 @@ async function promote(i){admin(i);const g=await registered(i);if(!await enabled
   const claim=await one(`INSERT INTO promotions(guild_id) VALUES($1) ON CONFLICT(guild_id) DO UPDATE SET last_sent=now() WHERE promotions.last_sent<now()-interval '24 hours' RETURNING guild_id`,[g.guild_id]);if(!claim)throw new Error('This community can promote once every 24 hours.');
   try{const e=embed(safe(g.name),safe(g.description)||'A community in the Constellation network.').addFields({name:'Category',value:g.category,inline:true},{name:'Members',value:String(g.member_count),inline:true},{name:'Invite',value:g.invite});if(g.icon)e.setThumbnail(g.icon);await ch.send({embeds:[e],allowedMentions:plainMentions});const count=await distributePromotion(i.client,g,e).catch(()=>0);return reply(i,'Your community was promoted in the official hub and '+count+' opt-in promotion feeds!');}catch(e){await q('DELETE FROM promotions WHERE guild_id=$1',[g.guild_id]);throw e;}return reply(i,'Your community was promoted in the official hub!');}
 export async function handle(i){
+  if(i.isButton()){await handleInfoButton(i);return;}
   if(!i.isChatInputCommand()||!i.inGuild())return;
   await i.deferReply({flags:64});
   try {
@@ -124,6 +127,7 @@ export async function handle(i){
     if(['eclipse','eclipseadmin','quest','collection'].includes(cmd))return await eclipseCommand(i);
     if(['pulse','pulseadmin'].includes(cmd))return await pulseCommand(i);
     if(cmd==='dashboard'){const cfg=oauthConfig(process.env);if(!cfg.enabled)return await reply(i,'Dashboard login is not configured. Ask the bot owner to configure the Discord client secret and HTTPS domain.');return await reply(i,{embeds:[embed('Project Constellation Dashboard','Manage your community, view Pulse analytics and Nexus connections.')],components:[new ActionRowBuilder().addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('Open dashboard').setURL(cfg.origin+'/dashboard'))]});}
+    if(cmd==='info')return await infoCommand(i,sub);
     if(cmd==='setup')return await setup(i);
     if(cmd==='settings'){admin(i);return await reply(i,{embeds:[configEmbed(await registered(i))]});}
     if(cmd==='profile'){if(sub==='view')return await showProfile(i,setting(i,'member','getUser')||i.user);await profile(i.user);await q('UPDATE profiles SET bio=$2 WHERE user_id=$1',[i.user.id,setting(i,'bio')]);return await reply(i,'Profile updated.');}
@@ -137,7 +141,7 @@ export async function handle(i){
     if(cmd==='promote')return await promote(i);
     if(cmd==='botinfo')return await stats(i);
     if(cmd==='dev')return await dev(i,sub);
-    if(cmd==='help')return await reply(i,{embeds:[embed('✦ Project Constellation','**Setup:** `/setup`, `/settings`, `/hub`\n**Celestial Chat:** `/celestial setup`, `/celestial status`, `/celestial report`\n**Network:** `/community`, `/discover`, `/promote`, `/leaderboard`\n**Personal:** `/profile`, `/privacy`, `/friends`, `/collection`\n**Rivalry:** `/rival challenge`, `/rival inbox`, `/rival status`, `/rival season`, `/rival leaderboard`\n**Alliances:** `/alliance create`, `/alliance invite`, `/alliance info`\n**Eclipse:** `/eclipse list`, `/eclipse join`, `/eclipse challenge`, `/eclipse play`, `/quest list`\n**Pulse:** `/pulse overview`, `/pulse settings`, `/pulse ai overview`, `/pulse report`\n**Developer:** `/waradmin`, `/eclipseadmin`, `/pulseadmin`\n**Web:** /dashboard\n**Nexus:** /network map, /network discover, /network recommend, /network settings, /network chat, /recruitment list')]});
+    if(cmd==='help')return await reply(i,{embeds:[embed('✦ Project Constellation','**Setup:** `/info view`, `/setup`, `/settings`, `/hub`\n**Celestial Chat:** `/celestial setup`, `/celestial status`, `/celestial report`\n**Network:** `/community`, `/discover`, `/promote`, `/leaderboard`\n**Personal:** `/profile`, `/privacy`, `/friends`, `/collection`\n**Rivalry:** `/rival challenge`, `/rival inbox`, `/rival status`, `/rival season`, `/rival leaderboard`\n**Alliances:** `/alliance create`, `/alliance invite`, `/alliance info`\n**Eclipse:** `/eclipse list`, `/eclipse join`, `/eclipse challenge`, `/eclipse play`, `/quest list`\n**Pulse:** `/pulse overview`, `/pulse settings`, `/pulse ai overview`, `/pulse report`\n**Developer:** `/waradmin`, `/eclipseadmin`, `/pulseadmin`\n**Web:** /dashboard\n**Nexus:** /network map, /network discover, /network recommend, /network settings, /network chat, /recruitment list')]});
     if(cmd==='celestial'){
       if(sub==='setup'){admin(i);const values=await connect(i,setting(i,'mode'),setting(i,'channel','getChannel'),setting(i,'staff_role','getRole'));const g=await registerGuild(i.guild,values);const c=await i.guild.channels.fetch(g.celestial_channel);await c.send({content:'✦ **Celestial Chat is connected.** Authorized staff posts are forwarded throughout the network with username and Discord ID. Do not post private information.',allowedMentions:plainMentions}).catch(()=>{});return await reply(i,{embeds:[configEmbed(g)],content:'Connected. Only allowed staff roles and members with Manage Server can relay messages. Existing channel permissions were not changed.'});}
       if(sub==='disconnect'){admin(i);await registered(i);await q('UPDATE guilds SET celestial_enabled=false WHERE guild_id=$1',[i.guildId]);return await reply(i,'Celestial Chat disconnected. Your local channel and historical messages remain.');}
