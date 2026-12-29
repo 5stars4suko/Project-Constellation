@@ -44,6 +44,6 @@ export const enabled=async()=>!(await one("SELECT 1 FROM settings WHERE key='mai
 export async function award(message,eligible=true) {
   const p=await profile(message.author);
   await q('INSERT INTO members(guild_id,user_id) VALUES($1,$2) ON CONFLICT(guild_id,user_id) DO UPDATE SET last_seen=now()',[message.guildId,p.user_id]);
-  if(eligible)await q(`WITH earned AS (UPDATE profiles SET xp=xp+5,last_xp=now() WHERE user_id=$1 AND (last_xp IS NULL OR last_xp < now()-interval '60 seconds') RETURNING xp) UPDATE guilds SET xp=xp+5 WHERE guild_id=$2 AND EXISTS(SELECT 1 FROM earned)`,[p.user_id,message.guildId]);
+  if(eligible)await q(`WITH boost AS (SELECT CASE WHEN EXISTS(SELECT 1 FROM eclipse_events e JOIN guilds g ON g.guild_id=$2 WHERE e.kind='supernova' AND e.status='active' AND e.ends_at>now() AND e.guild_id IS NULL AND g.eclipse_enabled AND g.visibility='public') THEN 10 ELSE 5 END AS amount), earned AS (UPDATE profiles SET xp=xp+(SELECT amount FROM boost),last_xp=now() WHERE user_id=$1 AND (last_xp IS NULL OR last_xp < now()-interval '60 seconds') RETURNING user_id) UPDATE guilds SET xp=xp+(SELECT amount FROM boost) WHERE guild_id=$2 AND EXISTS(SELECT 1 FROM earned)`,[p.user_id,message.guildId]);
   await q('INSERT INTO activity_daily(guild_id,messages) VALUES($1,1) ON CONFLICT(guild_id,day) DO UPDATE SET messages=activity_daily.messages+1',[message.guildId]);
 }

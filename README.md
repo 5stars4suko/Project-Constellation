@@ -1,10 +1,20 @@
-# ✦ Project Constellation — v0.1.0 Alpha
+# ✦ Project Constellation — v0.6.0 Alpha
+
+**Current update:** [UPGRADE-0.6.0.md](UPGRADE-0.6.0.md) covers the Discord-authenticated web dashboard, Railway OAuth setup, live server settings, Pulse analytics, Rivalry, Eclipse and Nexus management. There are now 27 top-level slash commands.
+
+**Current update:** [UPGRADE-0.5.0.md](UPGRADE-0.5.0.md) covers Nexus star map, discovery, recruitment, cross-server chats, promotion feeds and Railway public networking. There are now 26 top-level slash commands.
+
+**Current update:** [UPGRADE-0.4.0.md](UPGRADE-0.4.0.md) explains Pulse analytics, community health, reports, AI providers, and upgrade instructions. There are now 23 top-level slash commands.
+
+**Current update:** [UPGRADE-0.3.0.md](UPGRADE-0.3.0.md) covers Eclipse, global and community events, quests, boss battles, collectibles, and automatic Event War scoring. The project now has 21 top-level slash commands. Keep your existing PostgreSQL database when upgrading.
+
+**Updating from Phase 1? Read [UPGRADE-0.2.0.md](UPGRADE-0.2.0.md) first.** It contains the new Rivalry and Alliances features, commands, migration instructions, scoring rules, and deployment smoke test. The Phase 1 setup/reference below is still valid for first-time installation; references to future competitive features in the original section are superseded by the upgrade guide. There are now 17 top-level commands.
 
 **Every server is a star. Together, they form a universe.**
 
 Developed for Star Development · 5stars4suko
 
-This is the first functional source release: Phase 1, not the complete six-phase product. It uses Discord.js 14, Node.js 22.12+ and PostgreSQL. It contains no tokens, API keys, or live Discord server configuration.
+This section documents the original Phase 1 foundation, retained in this Phase 2 update. It uses Discord.js 14, Node.js 22.12+ and PostgreSQL. The source contains no tokens, API keys, or live Discord server configuration.
 
 ## What's included
 
@@ -110,3 +120,5 @@ Only members with Manage Server or the configured staff role are relayed. If swi
 0.6.0 Dashboard: Discord authentication, server management, developer administration and optional premium controls.
 
 1.0.0 Public release after integration, privacy, moderation and load testing.
+
+
