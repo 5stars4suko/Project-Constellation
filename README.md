@@ -1,6 +1,8 @@
-# ✦ Project Constellation — v0.6.2 Alpha
+# ✦ Project Constellation — v0.6.3 Alpha
 
-**Current update:** [UPGRADE-0.6.2.md](UPGRADE-0.6.2.md) adds a shareable bot information panel, private interactive guides and second-server setup. 28 top-level slash commands.
+**Current update:** [UPGRADE-0.6.3.md](UPGRADE-0.6.3.md) refreshes the web dashboard and interactive star map without changing the database or OAuth configuration.
+
+**Previous update:** [UPGRADE-0.6.2.md](UPGRADE-0.6.2.md) adds a shareable bot information panel, private interactive guides and second-server setup. 28 top-level slash commands.
 
 **Current update:** [UPGRADE-0.6.1.md](UPGRADE-0.6.1.md) fixes the PostgreSQL hourly analytics alias causing the Pulse 42601 error and adds named query diagnostics.
 
