@@ -1,6 +1,8 @@
-# ✦ Project Constellation — v0.6.4 Alpha
+# ✦ Project Constellation — v0.6.5 Alpha
 
-**Current update:** [UPGRADE-0.6.4.md](UPGRADE-0.6.4.md) automatically generates a permanent public community invite during /setup.
+**Current update:** [UPGRADE-0.6.5.md](UPGRADE-0.6.5.md) adds guided setup, AutoSetup channel scanning and styled channel creation, plus configurable member welcome messages.
+
+**Previous update:** [UPGRADE-0.6.4.md](UPGRADE-0.6.4.md) automatically generates a permanent public community invite during /setup.
 
 **Previous update:** [UPGRADE-0.6.3.md](UPGRADE-0.6.3.md) refreshes the web dashboard and interactive star map without changing the database or OAuth configuration.
 
@@ -79,7 +81,7 @@ In your official server, run `/hub setup` as the guild owner or a configured dev
 
 ## 4. Connecting another community
 
-Use `/setup name:Module SMP category:Minecraft SMP celestial:create staff_role:<your staff role> tracking:true` (select the options in Discord). Set description, discovery, and visibility as desired. Public discoverable communities automatically receive a permanent invite; the invite option is only for a custom link. This registers your server, creates `celestial-chat`, and connects it. To configure an existing text channel, choose `celestial:existing` and the `channel` option. You can also run `/celestial setup mode:create` or `mode:existing` later.
+Run `/setup` to use the private guided panel, or `/autosetup` to detect existing channels and confirm creation of missing channels. Choose the profile, visibility, Celestial Chat, modules, channel destinations and welcome messages in the wizard. Public discoverable profiles automatically receive a permanent invite. Advanced slash options remain supported.
 
 Only members with Manage Server or the configured staff role are relayed. If switching staff roles, review the channel's Discord permission overrides yourself. Members may still read incoming messages if the channel is visible. Every authorized post is sent to other connected communities, including the official hub. Do not use this channel for private conversations or staff secrets.
 

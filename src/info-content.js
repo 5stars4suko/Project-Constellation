@@ -1,6 +1,6 @@
 import {BRAND,snowflake} from './core.js';
 import {publicURL,safeInvite} from './nexus-core.js';
-const VERSION='0.6.4 Alpha';
+const VERSION='0.6.5 Alpha';
 const footer={text:'PROJECT CONSTELLATION • '+VERSION};
 const card=(title,description,fields=[])=>({title,description,color:BRAND,footer,...(fields.length?{fields}: {})});
 const field=(name,value,inline=false)=>({name,value,inline});
@@ -25,15 +25,16 @@ export function infoOverview(clientId,env){return {
       field('👥 Global community','Public profiles, XP, global friendships, leaderboards and server promotion.'),
       field('⚙ Web dashboard','Sign in with Discord to manage your server settings, view activity and manage recruitment.'),
     ]),
-    card('Start your own constellation','**1.** Click **Add to your server**. You need Manage Server permission.\n**2.** In your own Discord server, run `/setup` and choose your community profile and visibility.\n**3.** Enable optional Celestial Chat, Pulse tracking and Eclipse events if you want them.\n**4.** Use `/community`, `/network map` and `/dashboard` to explore your new community profile.\n\nSelect a button below for the complete setup guide, features, and commands.')
+    card('Start your own constellation','**1.** Click **Add to your server**. You need Manage Server permission.\n**2.** In your own Discord server, run `/setup` for a guided wizard or `/autosetup` to scan your server layout.\n**3.** Enable optional Celestial Chat, Pulse tracking and Eclipse events if you want them.\n**4.** Use `/community`, `/network map` and `/dashboard` to explore your new community profile.\n\nSelect a button below for the complete setup guide, features, and commands.')
   ],components:infoComponents(clientId,env)};}
 export function setupGuide(){return {embeds:[
   card('Get started • server owners','You do not need to host another bot or create a new database. Add the existing Project Constellation bot to your own server; your community is registered separately.',[
     field('1. Install the bot','Click **Add to your server**, select your server, then authorize the permissions. You need **Manage Server**. Make sure the bot can view and send messages in the setup channel.'),
-    field('2. Register your community','Run `/setup` and fill in the name, description, category, visibility and discovery options.\nExample: `/setup name:Example SMP category:Minecraft SMP visibility:public discovery:true tracking:true`\nFor a public, discoverable server, the bot automatically creates a permanent invite in a public text channel. The invite option is only needed for a custom link. Use /setup refresh_invite:true to regenerate. Choose private + discovery false to stay unlisted.'),
+    field('2. Register your community','Run `/setup` to open the guided panel with profile, discovery, Celestial Chat, feature, network channel, welcome and review steps. Use `/autosetup` to scan your existing channels and create missing channels in a styled Project Constellation category after confirmation. Public discovery automatically creates or reuses a permanent invite. You may select Private or Unlisted to avoid public listing.'),
     field('3. Connect Celestial Chat (optional)','Run `/celestial setup mode:create staff_role:@Staff` to create a dedicated channel, or choose mode:existing and specify a channel. Only authorized staff/Manage Server members may relay. Messages and attachments are shared with other connected servers; notify staff.'),
     field('4. Enable activity and events (optional)','`/pulse settings tracking:true` enables tracked activity and XP. Enable AI separately with `/pulse settings ai:true` when available.\n`/eclipse settings global:true` allows official global events for public communities.'),
-    field('5. Manage and explore','`/settings` shows your community configuration. `/community` shows your CON-ID. `/dashboard` opens your management panel. `/network map` opens the public star map.'),
+    field('5. Welcome messages','Choose a welcome channel, customize the message and preview it inside setup. The bot sends the message to new human members after you finish setup.'),
+    field('6. Manage and explore','`/settings` shows your community configuration. `/community` shows your CON-ID. `/dashboard` opens your management panel. `/network map` opens the public star map.'),
   ]),card('Troubleshooting and privacy','• Do not run `/hub setup` in a normal server; that command is for the official hub only.\n• If commands are missing, make sure the app is installed to the server, you have Manage Server, and the bot owner registered global commands.\n• The bot needs Create Invite in a public text channel for automatic invites, Manage Channels to create channels, and Manage Webhooks for relay. Administrator is not necessary.\n• Public discovery is optional. Tracking, specialized chats and AI can be enabled or disabled independently. Do not share private information in connected chats.\n• Use `/info view` at any time to reopen the overview.')]};}
 export function featureGuide(){return {embeds:[
   card('The Constellation modules','All of these modules are part of Project Constellation. The features available depend on your configuration and network participation.',[
@@ -46,7 +47,7 @@ export function featureGuide(){return {embeds:[
     field('Dashboard','Sign in with Discord to view your community and update settings. Access requires Manage Server. War and event creation remain Discord commands.'),
   ]),card('Privacy and moderation','Server owners manage the optional features they enable. Public listings and connected chats have a wider audience than ordinary private channels. Pulse reports are authorized staff-only, AI requests are opt-in, and network messages can be reported through `/celestial report` or `/network report`.')]};}
 export function commandGuide(){return {embeds:[card('Command guide','Use the slash menu in your Discord server. Manage Server is required for configuration commands.',[
-  field('Getting started','`/setup` • `/settings` • `/community` • `/help` • `/botinfo` • `/dashboard`'),
+  field('Getting started','`/autosetup` | `/setup` • `/settings` • `/community` • `/help` • `/botinfo` • `/dashboard`'),
   field('Celestial Chat & promotion','`/celestial setup` • `/celestial status` • `/celestial disconnect` • `/promote` • `/hub invite`'),
   field('Rival & alliances','`/rival challenge` • `/rival inbox` • `/rival status` • `/rival leaderboard` • `/alliance create` • `/alliance invite`'),
   field('Eclipse','`/eclipse list` • `/eclipse join` • `/eclipse challenge` • `/quest list` • `/collection view`'),

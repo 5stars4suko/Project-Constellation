@@ -3,6 +3,7 @@ import {config,required} from './config.js';
 import {commands} from './commands.js';
 import {init,q,pool,guildRow,award,sanctioned} from './db.js';
 import {handle} from './handlers.js';
+import {sendWelcome} from './welcome.js';
 import {enqueue,forward,editRelay,deleteRelay} from './relay.js';
 import {createHash} from 'node:crypto';
 import {initRival} from './rival-db.js';
@@ -56,15 +57,16 @@ client.on(Events.MessageUpdate,(_old,message)=>{enqueue(()=>editRelay(client,mes
 client.on(Events.MessageDelete,message=>{enqueue(()=>deleteRelay(client,message.id));nexusQueue(()=>deleteNexus(client,message.id));});
 client.on(Events.MessageBulkDelete,messages=>{enqueue(async()=>{for(const id of messages.keys())await deleteRelay(client,id);});nexusQueue(async()=>{for(const id of messages.keys())await deleteNexus(client,id);});});
 async function countMember(member,kind){const g=await guildRow(member.guild.id);if(!g)return;await q('UPDATE guilds SET member_count=$2 WHERE guild_id=$1',[member.guild.id,member.guild.memberCount]);if(g.tracking&&!member.user.bot)await q(`INSERT INTO activity_daily(guild_id,${kind}) VALUES($1,1) ON CONFLICT(guild_id,day) DO UPDATE SET ${kind}=activity_daily.${kind}+1`,[member.guild.id]);if(kind==='leaves')await q('DELETE FROM members WHERE guild_id=$1 AND user_id=$2',[member.guild.id,member.id]);}
-client.on(Events.GuildMemberAdd,m=>{countMember(m,'joins').catch(e=>log('Join',e));recordMember(m,true).catch(e=>log('War join',e));pulseMember(m,true).catch(e=>log('Pulse join',e));});
+client.on(Events.GuildMemberAdd,m=>{sendWelcome(m).catch(e=>log('Welcome message',e));countMember(m,'joins').catch(e=>log('Join',e));recordMember(m,true).catch(e=>log('War join',e));pulseMember(m,true).catch(e=>log('Pulse join',e));});
 client.on(Events.GuildMemberRemove,m=>{countMember(m,'leaves').catch(e=>log('Leave',e));recordMember(m,false).catch(e=>log('War leave',e));pulseMember(m,false).catch(e=>log('Pulse leave',e));});
 for(const event of [Events.InviteCreate,Events.InviteDelete])client.on(event,invite=>{const guild=client.guilds.cache.get(invite.guild?.id);if(guild)queueInvite(guild,false).catch(e=>log('Pulse invite update',e));});
 client.on(Events.GuildUpdate,(_old,g)=>q('UPDATE guilds SET icon=$2,member_count=$3 WHERE guild_id=$1',[g.id,g.iconURL(),g.memberCount]).catch(e=>log('Guild update',e)));
 client.on(Events.GuildDelete,g=>q('UPDATE nexus_chat_links SET active=false WHERE guild_id=$1',[g.id]).catch(e=>log('Nexus guild removal',e))); 
-client.on(Events.GuildDelete,g=>q('UPDATE guilds SET celestial_enabled=false,discovery=false WHERE guild_id=$1',[g.id]).catch(e=>log('Guild removal',e)));
+client.on(Events.GuildDelete,g=>q('UPDATE guilds SET celestial_enabled=false,discovery=false,welcome_enabled=false WHERE guild_id=$1',[g.id]).catch(e=>log('Guild removal',e)));
 client.on(Events.ChannelDelete,c=>q('UPDATE nexus_chat_links SET active=false WHERE channel_id=$1',[c.id]).catch(e=>log('Nexus channel removal',e)));
 client.on(Events.ChannelDelete,c=>q('UPDATE guilds SET nexus_promo_channel=NULL WHERE nexus_promo_channel=$1',[c.id]).catch(e=>log('Nexus promo channel removal',e)));
 client.on(Events.ChannelDelete,c=>q('UPDATE guilds SET celestial_enabled=false,celestial_channel=NULL WHERE celestial_channel=$1',[c.id]).catch(e=>log('Channel removal',e)));
+client.on(Events.ChannelDelete,c=>q('UPDATE guilds SET welcome_enabled=false,welcome_channel=NULL WHERE welcome_channel=$1',[c.id]).catch(e=>log('Welcome channel removal',e)));
 client.on(Events.Error,e=>log('Discord error',e));
 let schedulerBusy=false;
 const warTimer=setInterval(async()=>{if(!client.isReady()||schedulerBusy)return;schedulerBusy=true;try{await eclipseTick(client);await rivalTick(client);}catch(e){log('Network scheduler',e);}finally{schedulerBusy=false;}},15000);

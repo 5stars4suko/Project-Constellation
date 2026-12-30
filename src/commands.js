@@ -15,9 +15,10 @@ const eventOptions=[str('name','Custom event name',{max_length:80}),str('descrip
 const pulseDays=opt('days','Analytics window (UTC calendar days)',4,{choices:[7,14,30].map(value=>({name:`${value} days`,value}))});
 export const commands=[
   command('info','Project Constellation information and onboarding panel',[sub('view','View the complete bot overview'),sub('panel','Post or refresh the public information panel',[chan('channel','Text channel for the information panel')])]),
-  command('setup','Register or update this community in Project Constellation',[
+  command('setup','Open the guided setup wizard or use optional advanced settings',[
     str('name','Public community name',{max_length:80}),str('description','Community description',{max_length:400}),str('category','Community category',{choices:choice(['Minecraft SMP','Gaming','Content Creation','Social','Development','Other'])}),str('invite','Optional custom Discord invite; omitted to use or create one',{max_length:200}),bool('refresh_invite','Generate a new public invite instead of reusing the saved one'),str('visibility','Community visibility',{choices:choice(['public','private'])}),bool('discovery','List community in public discovery'),bool('tracking','Enable activity tracking and XP'),mode,chan('channel','Existing Celestial Chat channel'),role('staff_role','Role allowed to send to Celestial Chat'),chan('announcements','Constellation announcement channel'),chan('events','Event announcement channel')
   ],true),
+  command('autosetup','Scan your server layout and prepare a guided setup',[],true),
   command('settings','View this community configuration',[],true),
   command('profile','Manage your global profile',[sub('view','View a global profile',[opt('member','Member to view',6)]),sub('edit','Change your own bio',[str('bio','Your profile bio',{required:true,max_length:300})])]),
   command('privacy','Set your global profile visibility',[str('visibility','Profile visibility',{required:true,choices:choice(['public','private'])})]),
