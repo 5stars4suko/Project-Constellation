@@ -1,6 +1,6 @@
 import {BRAND,snowflake} from './core.js';
 import {publicURL,safeInvite} from './nexus-core.js';
-const VERSION='0.6.3 Alpha';
+const VERSION='0.6.4 Alpha';
 const footer={text:'PROJECT CONSTELLATION • '+VERSION};
 const card=(title,description,fields=[])=>({title,description,color:BRAND,footer,...(fields.length?{fields}: {})});
 const field=(name,value,inline=false)=>({name,value,inline});
@@ -9,7 +9,7 @@ const action=(label,id)=>({type:2,style:2,label,custom_id:'constellation:info:'+
 const row=components=>({type:1,components});
 export const INFO_PREFIX='constellation:info:';
 // These permissions match the full optional channel and relay functionality, not Administrator.
-export const INSTALL_PERMISSIONS=(1024n|2048n|65536n|16n|536870912n|8192n|16384n|64n).toString();
+export const INSTALL_PERMISSIONS=(1n|1024n|2048n|65536n|16n|536870912n|8192n|16384n|64n).toString();
 export function installURL(clientId){return snowflake(clientId)?'https://discord.com/oauth2/authorize?'+new URLSearchParams({client_id:clientId,scope:'bot applications.commands',permissions:INSTALL_PERMISSIONS,integration_type:'0'}):null;}
 function httpsLink(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password&&u.href.length<=512?u.href:null;}catch{return null;}}
 export function infoComponents(clientId,env=process.env){const urls=[];const invite=installURL(clientId);if(invite)urls.push(link('Add to your server',invite));const hub=safeInvite(env.HUB_INVITE);if(hub)urls.push(link('Official hub',hub));const dashboard=publicURL(env.DASHBOARD_PUBLIC_URL||env.NEXUS_PUBLIC_URL),map=publicURL(env.NEXUS_PUBLIC_URL||env.DASHBOARD_PUBLIC_URL);if(dashboard)urls.push(link('Dashboard',dashboard+'/dashboard'));if(map)urls.push(link('Star map',map+'/map'));const legal=[];if(httpsLink(env.TERMS_URL))legal.push(link('Terms of Service',httpsLink(env.TERMS_URL)));if(httpsLink(env.PRIVACY_URL))legal.push(link('Privacy Policy',httpsLink(env.PRIVACY_URL)));return [row([action('Setup guide','setup'),action('All features','features'),action('Command guide','commands')]),...(urls.length?[row(urls)]:[]),...(legal.length?[row(legal)]:[])];}
@@ -30,11 +30,11 @@ export function infoOverview(clientId,env){return {
 export function setupGuide(){return {embeds:[
   card('Get started • server owners','You do not need to host another bot or create a new database. Add the existing Project Constellation bot to your own server; your community is registered separately.',[
     field('1. Install the bot','Click **Add to your server**, select your server, then authorize the permissions. You need **Manage Server**. Make sure the bot can view and send messages in the setup channel.'),
-    field('2. Register your community','Run `/setup` and fill in the name, description, category, invite, visibility and discovery options.\nExample: `/setup name:Example SMP category:Minecraft SMP visibility:public discovery:true tracking:true`\nAdd a real Discord invite in the invite option. Public + discovery on lists your community. Choose private + discovery false if you do not want to be listed.'),
+    field('2. Register your community','Run `/setup` and fill in the name, description, category, visibility and discovery options.\nExample: `/setup name:Example SMP category:Minecraft SMP visibility:public discovery:true tracking:true`\nFor a public, discoverable server, the bot automatically creates a permanent invite in a public text channel. The invite option is only needed for a custom link. Use /setup refresh_invite:true to regenerate. Choose private + discovery false to stay unlisted.'),
     field('3. Connect Celestial Chat (optional)','Run `/celestial setup mode:create staff_role:@Staff` to create a dedicated channel, or choose mode:existing and specify a channel. Only authorized staff/Manage Server members may relay. Messages and attachments are shared with other connected servers; notify staff.'),
     field('4. Enable activity and events (optional)','`/pulse settings tracking:true` enables tracked activity and XP. Enable AI separately with `/pulse settings ai:true` when available.\n`/eclipse settings global:true` allows official global events for public communities.'),
     field('5. Manage and explore','`/settings` shows your community configuration. `/community` shows your CON-ID. `/dashboard` opens your management panel. `/network map` opens the public star map.'),
-  ]),card('Troubleshooting and privacy','• Do not run `/hub setup` in a normal server; that command is for the official hub only.\n• If commands are missing, make sure the app is installed to the server, you have Manage Server, and the bot owner registered global commands.\n• The bot needs Manage Channels to create channels and Manage Webhooks for relay. Administrator is not necessary.\n• Public discovery is optional. Tracking, specialized chats and AI can be enabled or disabled independently. Do not share private information in connected chats.\n• Use `/info view` at any time to reopen the overview.')]};}
+  ]),card('Troubleshooting and privacy','• Do not run `/hub setup` in a normal server; that command is for the official hub only.\n• If commands are missing, make sure the app is installed to the server, you have Manage Server, and the bot owner registered global commands.\n• The bot needs Create Invite in a public text channel for automatic invites, Manage Channels to create channels, and Manage Webhooks for relay. Administrator is not necessary.\n• Public discovery is optional. Tracking, specialized chats and AI can be enabled or disabled independently. Do not share private information in connected chats.\n• Use `/info view` at any time to reopen the overview.')]};}
 export function featureGuide(){return {embeds:[
   card('The Constellation modules','All of these modules are part of Project Constellation. The features available depend on your configuration and network participation.',[
     field('Celestial Chat & Hub','Message other server staff via a connected channel; browse the official hub and promote your public community with `/promote` once per 24 hours.'),
