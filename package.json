@@ -1,6 +1,6 @@
 {
   "name": "project-constellation",
-  "version": "0.6.5-alpha.1",
+  "version": "0.6.6-alpha.1",
   "description": "Project Constellation — connected Discord communities",
   "private": true,
   "type": "module",

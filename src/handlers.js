@@ -1,3 +1,4 @@
+import {staffosSetup} from './staffos-setup.js';
 import {ChannelType,PermissionFlagsBits,EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle} from 'discord.js';
 import {config} from './config.js';
 import {BRAND,clean,safe,plainMentions,level,titleFor,validInvite,snowflake,publicProfile} from './core.js';
@@ -147,7 +148,7 @@ async function friends(i,sub){
   if(sub==='accept'){const v=await one('UPDATE friendships SET accepted=true WHERE requester=$1 AND recipient=$2 AND accepted=false RETURNING requester',[u.id,myself]);return reply(i,v?'Friend request accepted.':'No incoming request from that user.');}
   await q('DELETE FROM friendships WHERE (requester=$1 AND recipient=$2) OR (requester=$2 AND recipient=$1)',[myself,u.id]);return reply(i,'Friendship or request removed.');
 }
-async function stats(i){const s=await one(`SELECT (SELECT count(*) FROM guilds) AS guilds,(SELECT count(*) FROM guilds WHERE celestial_enabled) AS celestial,(SELECT count(*) FROM profiles) AS users,(SELECT count(*) FROM relays) AS relays,(SELECT count(*) FROM reports WHERE status='open') AS reports,(SELECT count(*) FROM wars WHERE status IN ('active','settling','lobby')) AS wars,(SELECT count(*) FROM alliances) AS alliances,(SELECT count(*) FROM eclipse_events WHERE status='active') AS events`);return reply(i,{embeds:[embed('✦ Network statistics','Project Constellation v0.6.5 Alpha').addFields(...Object.entries(s).map(([name,value])=>({name,value:String(value),inline:true})))]});}
+async function stats(i){const s=await one(`SELECT (SELECT count(*) FROM guilds) AS guilds,(SELECT count(*) FROM guilds WHERE celestial_enabled) AS celestial,(SELECT count(*) FROM profiles) AS users,(SELECT count(*) FROM relays) AS relays,(SELECT count(*) FROM reports WHERE status='open') AS reports,(SELECT count(*) FROM wars WHERE status IN ('active','settling','lobby')) AS wars,(SELECT count(*) FROM alliances) AS alliances,(SELECT count(*) FROM eclipse_events WHERE status='active') AS events`);return reply(i,{embeds:[embed('✦ Network statistics','Project Constellation v0.6.6 Alpha').addFields(...Object.entries(s).map(([name,value])=>({name,value:String(value),inline:true})))]});}
 async function dev(i,sub){developer(i);if(sub==='stats')return stats(i);
   if(sub==='maintenance'){const on=setting(i,'enabled','getBoolean');await q("INSERT INTO settings(key,value) VALUES('maintenance',$1) ON CONFLICT(key) DO UPDATE SET value=excluded.value",[String(on)]);return reply(i,`Maintenance ${on?'enabled':'disabled'}.`);}
   if(sub==='suspend'||sub==='unsuspend'){const kind=setting(i,'kind'),id=setting(i,'id');if(!snowflake(id))throw new Error('Invalid Discord ID.');if(sub==='unsuspend'){await q('DELETE FROM sanctions WHERE kind=$1 AND target_id=$2',[kind,id]);return reply(i,'Suspension removed.');}const hours=setting(i,'hours','getInteger');await q('INSERT INTO sanctions(kind,target_id,reason,until_at,actor) VALUES($1,$2,$3,$4,$5) ON CONFLICT(kind,target_id) DO UPDATE SET reason=excluded.reason,until_at=excluded.until_at,actor=excluded.actor',[kind,id,setting(i,'reason'),hours?new Date(Date.now()+hours*3600000):null,i.user.id]);return reply(i,'Network suspension applied.');}
@@ -166,6 +167,7 @@ export async function handle(i){
   await i.deferReply({flags:64});
   try {
     const cmd=i.commandName,sub=i.options.getSubcommand(false);
+    if(cmd==='staffos')return await staffosSetup(i);
     if(['rival','alliance','waradmin'].includes(cmd))return await rivalCommand(i);
     if(['eclipse','eclipseadmin','quest','collection'].includes(cmd))return await eclipseCommand(i);
     if(['pulse','pulseadmin'].includes(cmd))return await pulseCommand(i);

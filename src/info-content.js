@@ -1,6 +1,6 @@
 import {BRAND,snowflake} from './core.js';
 import {publicURL,safeInvite} from './nexus-core.js';
-const VERSION='0.6.5 Alpha';
+const VERSION='0.6.6 Alpha';
 const footer={text:'PROJECT CONSTELLATION • '+VERSION};
 const card=(title,description,fields=[])=>({title,description,color:BRAND,footer,...(fields.length?{fields}: {})});
 const field=(name,value,inline=false)=>({name,value,inline});
